@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Smart X3 桌摆看板</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#000000;
+    --dim:#444444;
+    --muted:#777777;
+    --line:#b8b8b8;
+    --bold:#000000;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; background:var(--bg); color:var(--ink); }
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    padding:2.2vh 2.4vw 1.6vh;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.flash-invert{ background:#000000; color:#ffffff; }
+
+  /* 顶部总栏：纯报纸眉题 */
+  header.topbar{
+    flex:none;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding-bottom:1.1vh;
+    border-bottom:2px solid var(--bold);
+    font-size:2.1vh;
+    letter-spacing:.08em;
+  }
+  header.topbar .brand{ font-weight:800; }
+  header.topbar .progress-wrap{
+    display:flex;
+    align-items:center;
+    gap:1vw;
+    color:var(--dim);
+  }
+  .bar{
+    width:14vw;
+    height:1.1vh;
+    border:1.5px solid var(--ink);
+    background:#fff;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:var(--ink);
+    width:0%;
+  }
+
+  /* 主体三栏：横屏 4:3 (10.65寸) */
+  main.grid{
+    flex:1;
+    min-height:0;
+    display:flex;
+    gap:2.2vw;
+    padding-top:1.8vh;
+  }
+  .col{
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .col-left{ width:33%; padding-right:2vw; border-right:2px solid var(--bold); }
+  .col-mid{ width:37%; padding-right:2vw; border-right:1px solid var(--line); }
+  .col-right{ width:30%; }
+
+  .sec-title{
+    flex:none;
+    font-size:2.1vh;
+    font-weight:800;
+    letter-spacing:.25em;
+    color:var(--dim);
+    border-bottom:1.5px solid var(--ink);
+    padding-bottom:.6vh;
+    margin-bottom:1.2vh;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .sec-title span.sub{ letter-spacing:.04em; font-weight:600; font-size:.9em; }
+
+  /* ---------- 左栏：时钟、天气、日历、格言 ---------- */
+  .clock-time{
+    font-family:"Noto Serif","Noto Serif CJK SC",Georgia,"Times New Roman",serif;
+    font-size:15.5vh;
+    font-size:min(15.5vh, 11.2vw);
+    line-height:.95;
+    font-weight:800;
+    letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .clock-date{
+    margin-top:1vh;
+    font-size:3.5vh;
+    font-weight:700;
+    letter-spacing:.05em;
+  }
+
+  .weather{
+    margin-top:1.8vh;
+    padding-top:1.4vh;
+    border-top:1px solid var(--line);
+  }
+  .w-now{
+    display:flex;
+    align-items:baseline;
+    gap:1vw;
+    font-size:3.2vh;
+    font-weight:700;
+  }
+  .w-now b{ font-size:5.6vh; font-weight:900; line-height:1; }
+  .w-sub{
+    margin-top:.8vh;
+    display:flex;
+    flex-direction:column;
+    gap:.45vh;
+    font-size:2.35vh;
+    color:var(--dim);
+  }
+  .w-row{
+    display:flex;
+    justify-content:space-between;
+    white-space:nowrap;
+  }
+
+  .stats{
+    margin-top:1.6vh;
+    padding:1vh 1vw;
+    border:1.5px solid var(--ink);
+    display:flex;
+    justify-content:space-between;
+    font-size:2.45vh;
+    font-weight:700;
+  }
+  .stats .late-num.has{
+    background:var(--ink);
+    color:#fff;
+    padding:0 .5vw;
+  }
+
+  /* 本月迷你日历 */
+  .cal{
+    margin-top:1.6vh;
+    padding-top:1.2vh;
+    border-top:1px solid var(--line);
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+  }
+  .cal-head{
+    font-size:2.1vh;
+    font-weight:800;
+    margin-bottom:.7vh;
+    display:flex;
+    justify-content:space-between;
+  }
+  .cal-grid{
+    display:table;
+    width:100%;
+    table-layout:fixed;
+    border-collapse:collapse;
+    font-size:2.05vh;
+    text-align:center;
+  }
+  .cal-row{ display:table-row; }
+  .cal-cell{
+    display:table-cell;
+    padding:.42vh 0;
+    vertical-align:middle;
+    position:relative;
+    font-variant-numeric:tabular-nums;
+  }
+  .cal-cell.hdr{ font-weight:700; color:var(--dim); font-size:1.8vh; border-bottom:1px solid var(--line); }
+  .cal-cell.today{
+    background:var(--ink);
+    color:#fff;
+    font-weight:900;
+  }
+  .cal-cell.has-todo{
+    font-weight:800;
+    text-decoration:underline;
+  }
+  .cal-cell.dim{ color:#aaaaaa; }
+
+  .quote{
+    flex:none;
+    margin-top:auto;
+    padding-top:1.2vh;
+    border-top:1.5px solid var(--ink);
+    font-size:2.35vh;
+    line-height:1.4;
+    color:var(--dim);
+    font-weight:600;
+  }
+
+  /* ---------- 中栏 & 右栏：待办 ---------- */
+  ul.todo-list{
+    flex:1;
+    min-height:0;
+    list-style:none;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    gap:1.15vh;
+  }
+  ul.todo-list li{
+    flex:none;
+    display:flex;
+    align-items:baseline;
+    gap:.8vw;
+    font-size:2.6vh;
+    line-height:1.32;
+    padding-bottom:.85vh;
+    border-bottom:1px dotted var(--line);
+  }
+  ul.todo-list li:last-child{ border-bottom:0; }
+  ul.todo-list li .dt{
+    flex:none;
+    font-size:.82em;
+    color:var(--dim);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  ul.todo-list li .tag{
+    flex:none;
+    font-size:.72em;
+    padding:.1vh .45vw;
+    border:1px solid var(--dim);
+    color:var(--dim);
+    white-space:nowrap;
+  }
+  ul.todo-list li .title{
+    flex:1;
+    min-width:0;
+    word-break:break-word;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  ul.todo-list li.today{
+    font-size:2.85vh;
+    font-weight:800;
+  }
+  ul.todo-list li.today .dt{
+    background:var(--ink);
+    color:#fff;
+    padding:.1vh .45vw;
+    font-weight:800;
+  }
+  ul.todo-list li.late{
+    font-weight:900;
+  }
+  ul.todo-list li.late .dt{
+    border:1.5px solid var(--ink);
+    color:var(--ink);
+    padding:.05vh .4vw;
+    font-weight:900;
+  }
+  ul.todo-list li.late .dt::after{ content:" 逾期"; }
+  ul.todo-list li.empty{
+    border-bottom:0;
+    color:var(--dim);
+    padding-top:1vh;
+  }
+
+  /* 底部状态条 */
+  footer{
+    flex:none;
+    margin-top:1vh;
+    padding-top:.9vh;
+    border-top:2px solid var(--bold);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:2.05vh;
+    color:var(--dim);
+  }
+  footer .actions{
+    display:flex;
+    gap:.8vw;
+    align-items:center;
+  }
+  footer button{
+    background:#fff;
+    color:var(--ink);
+    border:1.5px solid var(--ink);
+    padding:.35vh .9vw;
+    font-size:1.9vh;
+    font-weight:700;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  footer button:active{
+    background:var(--ink);
+    color:#fff;
+  }
+
+  /* ---------- 竖屏适配 ---------- */
+  @media (orientation:portrait){
+    main.grid{ flex-direction:column; gap:1.6vh; }
+    .col-left,.col-mid,.col-right{
+      width:100%;
+      border-right:0;
+      padding-right:0;
+      border-bottom:1.5px solid var(--line);
+      padding-bottom:1.2vh;
+    }
+    .col-left{ flex:0 0 auto; border-bottom:2px solid var(--bold); }
+    .cal{ display:none; }
+    .col-mid{ flex:1.2; }
+    .col-right{ flex:0.8; border-bottom:0; }
+    .clock-time{ font-size:11vh; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">SMART X3 · 桌面看板</span>
+  <span class="progress-wrap">
+    <span id="day-pct">今日进度 --%</span>
+    <span class="bar"><span class="bar-fill" id="day-bar"></span></span>
+  </span>
+</header>
+
+<main class="grid">
+  <section class="col col-left">
+    <div class="clock-time" id="time">--:--</div>
+    <div class="clock-date" id="date">—</div>
+
+    <div class="weather" id="weather"><span style="color:#666">天气读取中…</span></div>
+    <div class="stats" id="stats">今日 - · 逾期 - · 本周 - · 共 -</div>
+
+    <div class="cal">
+      <div class="cal-head"><span id="cal-title">本月</span><span style="color:#555;font-weight:600">下划线=有待办</span></div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="quote" id="quote"></div>
+  </section>
+
+  <section class="col col-mid">
+    <div class="sec-title">
+      <span>今日 · 逾期 · 本周</span>
+      <span class="sub" id="near-count">0 项</span>
+    </div>
+    <ul class="todo-list" id="todos-near"><li class="empty">—</li></ul>
+  </section>
+
+  <section class="col col-right">
+    <div class="sec-title">
+      <span>之后待办</span>
+      <span class="sub" id="later-count">0 项</span>
+    </div>
+    <ul class="todo-list" id="todos-later"><li class="empty">—</li></ul>
+  </section>
+</main>
+
+<footer>
+  <span id="city">香港</span>
+  <span id="bat"></span>
+  <span id="stamp">未同步</span>
+  <span class="actions">
+    <button type="button" id="btn-refresh">刷新</button>
+    <button type="button" id="btn-eink">清残影</button>
+    <button type="button" id="btn-full">全屏</button>
+  </span>
+</footer>
+
+<script id="boot" type="application/json">__DATA__</script>
+<script>
+(function(){
+  var PAD = function(n){ return n < 10 ? '0' + n : '' + n; };
+  var RELOAD_MS = 600000;
+  var lastRefresh = Date.now();
+  var refreshing = false;
+  var lastPayload = null;
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function isNight(){
+    var h = new Date().getHours();
+    return h >= 0 && h < 8;
+  }
+
+  function drawClock(){
+    var d = new Date();
+    document.getElementById('time').textContent = PAD(d.getHours()) + ':' + PAD(d.getMinutes());
+    var wk = '日一二三四五六'[d.getDay()];
+    document.getElementById('date').textContent =
+      d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + wk;
+    var pct = Math.round(((d.getHours() * 60 + d.getMinutes()) / 1440) * 100);
+    document.getElementById('day-pct').textContent = '今日已过 ' + pct + '%';
+    document.getElementById('day-bar').style.width = pct + '%';
+  }
+  drawClock();
+
+  function renderWeather(w){
+    var el = document.getElementById('weather');
+    if(!w || w.error || w.temp == null){
+      el.innerHTML = '<span style="color:#666">天气暂缺</span>';
+      return;
+    }
+    var html = '<div class="w-now"><b>' + esc(w.temp) + '°</b>' +
+               '<span>' + esc(w.text) + '</span>' +
+               '<span style="color:#444">' + esc(w.low) + '°/' + esc(w.high) + '°</span>' +
+               '<span style="color:#444;font-size:.82em">降水 ' + esc(w.rain) + '%</span></div>';
+    var sub = '';
+    var t = w.tomorrow || {};
+    if(t.high != null){
+      sub += '<div class="w-row"><span>明日 ' + esc(t.text) + '</span><span>' +
+             esc(t.low) + '°/' + esc(t.high) + '° · 降水 ' + esc(t.rain) + '%</span></div>';
+    }
+    var da = w.day_after || {};
+    if(da.high != null){
+      sub += '<div class="w-row"><span>后日 ' + esc(da.text) + '</span><span>' +
+             esc(da.low) + '°/' + esc(da.high) + '° · 降水 ' + esc(da.rain) + '%</span></div>';
+    }
+    if(sub) html += '<div class="w-sub">' + sub + '</div>';
+    el.innerHTML = html;
+    document.getElementById('city').textContent = w.city || '';
+  }
+
+  function parseYMD(s){
+    if(!s) return null;
+    var p = s.split('-');
+    if(p.length < 3) return null;
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+
+  function renderCalendar(rows){
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth(), todayD = now.getDate();
+    document.getElementById('cal-title').textContent = y + '年' + (m + 1) + '月';
+    var todoDays = {};
+    for(var i = 0; i < rows.length; i++){
+      var dt = parseYMD(rows[i].date);
+      if(dt && dt.getFullYear() === y && dt.getMonth() === m){
+        todoDays[dt.getDate()] = true;
+      }
+    }
+    var firstDow = new Date(y, m, 1).getDay();
+    firstDow = (firstDow === 0) ? 7 : firstDow; // Mon=1 .. Sun=7
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var html = '<div class="cal-row">' +
+      '<div class="cal-cell hdr">一</div><div class="cal-cell hdr">二</div><div class="cal-cell hdr">三</div>' +
+      '<div class="cal-cell hdr">四</div><div class="cal-cell hdr">五</div><div class="cal-cell hdr">六</div>' +
+      '<div class="cal-cell hdr">日</div></div>';
+
+    var cell = 1;
+    var day = 1;
+    for(var r = 0; r < 6 && day <= daysInMonth; r++){
+      html += '<div class="cal-row">';
+      for(var c = 1; c <= 7; c++){
+        if(cell < firstDow || day > daysInMonth){
+          html += '<div class="cal-cell dim"></div>';
+        } else {
+          var cls = 'cal-cell';
+          if(day === todayD) cls += ' today';
+          else if(todoDays[day]) cls += ' has-todo';
+          html += '<div class="' + cls + '">' + day + '</div>';
+          day++;
+        }
+        cell++;
+      }
+      html += '</div>';
+    }
+    document.getElementById('cal-grid').innerHTML = html;
+  }
+
+  function fitList(ulId){
+    var ul = document.getElementById(ulId);
+    var items = ul.children;
+    for(var i = 0; i < items.length; i++) items[i].style.display = '';
+    var maxH = ul.clientHeight;
+    if(!maxH) return;
+    for(var i = 0; i < items.length; i++){
+      if(items[i].offsetTop + items[i].offsetHeight > maxH + 2){
+        for(var j = i; j < items.length; j++) items[j].style.display = 'none';
+        break;
+      }
+    }
+  }
+
+  function renderTodoList(ulId, list, emptyMsg){
+    var ul = document.getElementById(ulId);
+    if(!list.length){
+      ul.innerHTML = '<li class="empty">' + esc(emptyMsg) + '</li>';
+      return;
+    }
+    var today = new Date(); today.setHours(0,0,0,0);
+    var html = '';
+    for(var i = 0; i < list.length; i++){
+      var r = list[i], late = false, isToday = false;
+      var d = parseYMD(r.date);
+      if(d){
+        late = d < today;
+        isToday = d.getTime() === today.getTime();
+      }
+      var dtText = isToday ? '今日' : (r.date ? r.date.slice(5) : '待定');
+      if(r.time) dtText += ' ' + r.time;
+      var cls = late ? 'late' : (isToday ? 'today' : '');
+      var tagHtml = r.src ? '<span class="tag">' + esc(r.src) + '</span>' : '';
+      html += '<li class="' + cls + '">' +
+              '<span class="dt">' + esc(dtText) + '</span>' +
+              tagHtml +
+              '<span class="title">' + esc(r.title) + '</span></li>';
+    }
+    ul.innerHTML = html;
+    fitList(ulId);
+  }
+
+  function renderTodos(t){
+    var rows = (t && t.rows) ? t.rows : [];
+    var today = new Date(); today.setHours(0,0,0,0);
+    var weekEnd = new Date(today.getTime() + 6 * 86400000);
+    var near = [], later = [];
+    for(var i = 0; i < rows.length; i++){
+      var d = parseYMD(rows[i].date);
+      if(!d || d <= weekEnd){
+        near.push(rows[i]);
+      } else {
+        later.push(rows[i]);
+      }
+    }
+    var lateCnt = (t && t.late) ? t.late : 0;
+    var todayCnt = (t && t.today) ? t.today : 0;
+    var totalCnt = (t && t.total) ? t.total : rows.length;
+    document.getElementById('stats').innerHTML =
+      '<span>今日 ' + todayCnt + '</span>' +
+      '<span class="late-num' + (lateCnt ? ' has' : '') + '">逾期 ' + lateCnt + '</span>' +
+      '<span>本周 ' + near.length + '</span>' +
+      '<span>共 ' + totalCnt + '</span>';
+
+    document.getElementById('near-count').textContent = near.length + ' 项';
+    document.getElementById('later-count').textContent = later.length + ' 项';
+
+    renderTodoList('todos-near', near, (t && t.error) ? '待办读取失败' : '本周暂无待办');
+    renderTodoList('todos-later', later, '7 天后暂无待办');
+    renderCalendar(rows);
+  }
+
+  function renderQuote(qs){
+    if(!qs || !qs.length) return;
+    var d = new Date();
+    var i = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % qs.length;
+    document.getElementById('quote').textContent = qs[i];
+  }
+
+  function apply(d){
+    if(!d) return;
+    lastPayload = d;
+    renderWeather(d.weather);
+    renderTodos(d.todos);
+    renderQuote(d.quotes);
+    if(d.generated){
+      document.getElementById('stamp').textContent = '数据 ' + d.generated.slice(5, 16);
+    }
+  }
+
+  function bootData(){
+    try{
+      var raw = document.getElementById('boot').textContent.trim();
+      if(raw && raw.charAt(0) === '{') return JSON.parse(raw);
+    }catch(e){}
+    return null;
+  }
+
+  function httpGetJson(url, headers, cb){
+    if(window.fetch){
+      fetch(url, { headers: headers || {}, cache: 'no-store' })
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(j){ cb(null, j); })
+        .catch(function(){ cb(true); });
+      return;
+    }
+    try{
+      var x = new XMLHttpRequest();
+      x.open('GET', url, true);
+      if(headers){
+        for(var k in headers){
+          if(headers.hasOwnProperty(k)) x.setRequestHeader(k, headers[k]);
+        }
+      }
+      x.onreadystatechange = function(){
+        if(x.readyState === 4){
+          if(x.status >= 200 && x.status < 300){
+            try{ cb(null, JSON.parse(x.responseText)); }catch(e){ cb(true); }
+          } else { cb(true); }
+        }
+      };
+      x.send();
+    }catch(e){ cb(true); }
+  }
+
+  var GIST_ID_KEY = 'p6_gist_id';
+  var GIST_TOK_KEY = 'p6_gist_token';
+
+  function parseHashParams(raw){
+    var out = {};
+    var parts = raw.split('&');
+    for(var i = 0; i < parts.length; i++){
+      var eq = parts[i].indexOf('=');
+      if(eq > 0){
+        var k = decodeURIComponent(parts[i].slice(0, eq));
+        var v = decodeURIComponent(parts[i].slice(eq + 1));
+        out[k] = v;
+      }
+    }
+    return out;
+  }
+
+  function readGistConfig(){
+    var rawHash = (location.hash || '').replace(/^#/, '');
+    if(rawHash){
+      var p = parseHashParams(rawHash);
+      if(p.gist){
+        try{
+          localStorage.setItem(GIST_ID_KEY, p.gist);
+          if(p.token) localStorage.setItem(GIST_TOK_KEY, p.token);
+        }catch(e){}
+        if(history.replaceState){
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+      }
+    }
+    try{
+      return {
+        id: localStorage.getItem(GIST_ID_KEY) || '',
+        token: localStorage.getItem(GIST_TOK_KEY) || ''
+      };
+    }catch(e){
+      return { id: '', token: '' };
+    }
+  }
+
+  var boot = bootData();
+  var gistCfg = readGistConfig();
+
+  function loadData(initial){
+    if(boot){ apply(boot); return; }
+    if(refreshing) return;
+    refreshing = true;
+    if(gistCfg.id){
+      var hdrs = { 'Accept': 'application/vnd.github+json' };
+      if(gistCfg.token) hdrs['Authorization'] = 'Bearer ' + gistCfg.token;
+      var gUrl = 'https://api.github.com/gists/' + encodeURIComponent(gistCfg.id) + '?_=' + Date.now();
+      httpGetJson(gUrl, hdrs, function(err, g){
+        var f = !err && g && g.files && (g.files['x3_data.json'] || g.files['data.json']);
+        if(f && f.content){
+          try{
+            var j = JSON.parse(f.content);
+            refreshing = false;
+            lastRefresh = Date.now();
+            apply(j);
+            return;
+          }catch(e){}
+        }
+        refreshing = false;
+        if(initial){ renderWeather(null); renderTodos(null); }
+      });
+      return;
+    }
+    var urls = (location.protocol === 'file:') ? ['./data.json'] : ['/api/data?limit=40', './data.json'];
+    (function next(i){
+      if(i >= urls.length){
+        refreshing = false;
+        if(initial){ renderWeather(null); renderTodos(null); }
+        return;
+      }
+      var sep = urls[i].indexOf('?') >= 0 ? '&' : '?';
+      httpGetJson(urls[i] + sep + '_=' + Date.now(), null, function(err, j){
+        if(!err && j && (j.generated || j.weather || j.todos)){
+          refreshing = false;
+          lastRefresh = Date.now();
+          apply(j);
+        } else {
+          next(i + 1);
+        }
+      });
+    })(0);
+  }
+  loadData(true);
+
+  function checkRefresh(){
+    drawClock();
+    if(!boot && !isNight() && Date.now() - lastRefresh >= RELOAD_MS){
+      loadData(false);
+    }
+  }
+  function tick(){
+    checkRefresh();
+    setTimeout(tick, 60000 - (Date.now() % 60000) + 250);
+  }
+  setTimeout(tick, 60000 - (Date.now() % 60000) + 250);
+
+  window.addEventListener('resize', function(){
+    if(lastPayload){ fitList('todos-near'); fitList('todos-later'); }
+  });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkRefresh(); });
+  window.addEventListener('focus', checkRefresh);
+
+  document.getElementById('btn-refresh').onclick = function(){
+    if(boot){ location.reload(); } else { loadData(false); }
+  };
+  document.getElementById('btn-eink').onclick = function(){
+    document.body.className = 'flash-invert';
+    setTimeout(function(){ document.body.className = ''; }, 240);
+  };
+  document.getElementById('btn-full').onclick = function(){
+    var de = document.documentElement;
+    if(document.fullscreenElement || document.webkitFullscreenElement){
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      if(de.requestFullscreen) de.requestFullscreen();
+      else if(de.webkitRequestFullscreen) de.webkitRequestFullscreen();
+    }
+  };
+
+  if(navigator.getBattery){
+    navigator.getBattery().then(function(b){
+      var el = document.getElementById('bat');
+      function upd(){
+        el.textContent = '电量 ' + Math.round(b.level * 100) + '%' + (b.charging ? ' 充电中' : '');
+      }
+      upd();
+      b.addEventListener('levelchange', upd);
+      b.addEventListener('chargingchange', upd);
+    }).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
