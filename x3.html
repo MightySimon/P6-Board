@@ -6,14 +6,13 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Smart X3 桌摆看板</title>
+<title>Smart X3 桌面看板</title>
 <style>
   :root{
     --bg:#ffffff;
     --ink:#000000;
-    --dim:#444444;
-    --muted:#777777;
-    --line:#b8b8b8;
+    --dim:#2f2f2f;
+    --line:#b0b0b0;
     --bold:#000000;
   }
   *{ box-sizing:border-box; }
@@ -23,50 +22,53 @@
     display:flex;
     flex-direction:column;
     height:100%;
-    padding:2.2vh 2.4vw 1.6vh;
+    padding:1.8vh 2.2vw 1.4vh;
     overflow:hidden;
     -webkit-font-smoothing:antialiased;
   }
   body.flash-invert{ background:#000000; color:#ffffff; }
 
-  /* 顶部总栏：纯报纸眉题 */
+  /* 顶部状态条：报纸眉题 */
   header.topbar{
     flex:none;
     display:flex;
     justify-content:space-between;
-    align-items:baseline;
-    padding-bottom:1.1vh;
+    align-items:center;
+    padding-bottom:.9vh;
     border-bottom:2px solid var(--bold);
-    font-size:2.1vh;
-    letter-spacing:.08em;
+    font-size:2.35vh;
+    font-weight:700;
+    letter-spacing:.04em;
   }
-  header.topbar .brand{ font-weight:800; }
+  header.topbar .brand{ font-weight:900; letter-spacing:.08em; }
+  header.topbar .mkt{
+    border:1.5px solid var(--ink);
+    padding:.15vh .7vw;
+    font-size:2.15vh;
+    font-weight:800;
+  }
   header.topbar .progress-wrap{
     display:flex;
     align-items:center;
-    gap:1vw;
+    gap:.8vw;
     color:var(--dim);
   }
   .bar{
-    width:14vw;
-    height:1.1vh;
+    width:11vw;
+    height:1.2vh;
     border:1.5px solid var(--ink);
     background:#fff;
     overflow:hidden;
   }
-  .bar-fill{
-    height:100%;
-    background:var(--ink);
-    width:0%;
-  }
+  .bar-fill{ height:100%; background:var(--ink); width:0%; }
 
-  /* 主体三栏：横屏 4:3 (10.65寸) */
+  /* 主体三栏：10.65寸 4:3 横屏 (2560x1920) */
   main.grid{
     flex:1;
     min-height:0;
     display:flex;
-    gap:2.2vw;
-    padding-top:1.8vh;
+    gap:1.8vw;
+    padding-top:1.4vh;
   }
   .col{
     min-height:0;
@@ -74,61 +76,78 @@
     flex-direction:column;
     overflow:hidden;
   }
-  .col-left{ width:33%; padding-right:2vw; border-right:2px solid var(--bold); }
-  .col-mid{ width:37%; padding-right:2vw; border-right:1px solid var(--line); }
-  .col-right{ width:30%; }
+  .col-left{ width:34%; padding-right:1.7vw; border-right:2px solid var(--bold); }
+  .col-mid{ width:35%; padding-right:1.7vw; border-right:1.5px solid var(--line); }
+  .col-right{ width:31%; display:flex; flex-direction:column; gap:1.4vh; }
+
+  .panel{
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .panel-later{ flex:1.08; }
+  .panel-wish{ flex:0.92; border-top:2px solid var(--bold); padding-top:1vh; }
 
   .sec-title{
     flex:none;
-    font-size:2.1vh;
-    font-weight:800;
-    letter-spacing:.25em;
-    color:var(--dim);
-    border-bottom:1.5px solid var(--ink);
-    padding-bottom:.6vh;
-    margin-bottom:1.2vh;
+    font-size:2.45vh;
+    font-weight:900;
+    letter-spacing:.14em;
+    color:var(--ink);
+    border-bottom:2px solid var(--ink);
+    padding-bottom:.45vh;
+    margin-bottom:.9vh;
     display:flex;
     justify-content:space-between;
     align-items:baseline;
   }
-  .sec-title span.sub{ letter-spacing:.04em; font-weight:600; font-size:.9em; }
+  .sec-title span.sub{ letter-spacing:.03em; font-weight:700; font-size:.88em; color:var(--dim); }
 
-  /* ---------- 左栏：时钟、天气、日历、格言 ---------- */
+  /* ---------- 左栏：时钟、农历、天气、日历、格言 ---------- */
   .clock-time{
     font-family:"Noto Serif","Noto Serif CJK SC",Georgia,"Times New Roman",serif;
-    font-size:15.5vh;
-    font-size:min(15.5vh, 11.2vw);
-    line-height:.95;
+    font-size:13.8vh;
+    font-size:min(13.8vh, 10.2vw);
+    line-height:.94;
     font-weight:800;
     letter-spacing:-.02em;
     font-variant-numeric:tabular-nums;
   }
   .clock-date{
-    margin-top:1vh;
-    font-size:3.5vh;
+    margin-top:.7vh;
+    font-size:3.6vh;
+    font-weight:800;
+    letter-spacing:.03em;
+  }
+  .clock-lunar{
+    margin-top:.3vh;
+    font-size:2.55vh;
     font-weight:700;
-    letter-spacing:.05em;
+    color:var(--dim);
   }
 
   .weather{
-    margin-top:1.8vh;
-    padding-top:1.4vh;
-    border-top:1px solid var(--line);
+    margin-top:1.2vh;
+    padding-top:1vh;
+    border-top:1.5px solid var(--line);
   }
   .w-now{
     display:flex;
     align-items:baseline;
-    gap:1vw;
+    gap:.8vw;
     font-size:3.2vh;
-    font-weight:700;
+    font-weight:800;
+    white-space:nowrap;
   }
-  .w-now b{ font-size:5.6vh; font-weight:900; line-height:1; }
+  .w-now b{ font-size:5.4vh; font-weight:900; line-height:1; }
   .w-sub{
-    margin-top:.8vh;
+    margin-top:.55vh;
     display:flex;
     flex-direction:column;
-    gap:.45vh;
-    font-size:2.35vh;
+    gap:.35vh;
+    font-size:2.45vh;
+    font-weight:600;
     color:var(--dim);
   }
   .w-row{
@@ -138,34 +157,35 @@
   }
 
   .stats{
-    margin-top:1.6vh;
-    padding:1vh 1vw;
-    border:1.5px solid var(--ink);
+    margin-top:1.1vh;
+    padding:.75vh .8vw;
+    border:2px solid var(--ink);
     display:flex;
     justify-content:space-between;
     font-size:2.45vh;
-    font-weight:700;
+    font-weight:800;
+    white-space:nowrap;
   }
   .stats .late-num.has{
     background:var(--ink);
     color:#fff;
-    padding:0 .5vw;
+    padding:0 .45vw;
   }
 
-  /* 本月迷你日历 */
+  /* 本月日历（书本清晰字号） */
   .cal{
-    margin-top:1.6vh;
-    padding-top:1.2vh;
-    border-top:1px solid var(--line);
+    margin-top:1.1vh;
+    padding-top:.9vh;
+    border-top:1.5px solid var(--line);
     flex:1;
     min-height:0;
     display:flex;
     flex-direction:column;
   }
   .cal-head{
-    font-size:2.1vh;
+    font-size:2.35vh;
     font-weight:800;
-    margin-bottom:.7vh;
+    margin-bottom:.5vh;
     display:flex;
     justify-content:space-between;
   }
@@ -174,41 +194,44 @@
     width:100%;
     table-layout:fixed;
     border-collapse:collapse;
-    font-size:2.05vh;
+    font-size:2.3vh;
+    font-weight:600;
     text-align:center;
   }
   .cal-row{ display:table-row; }
   .cal-cell{
     display:table-cell;
-    padding:.42vh 0;
+    padding:.32vh 0;
     vertical-align:middle;
-    position:relative;
     font-variant-numeric:tabular-nums;
   }
-  .cal-cell.hdr{ font-weight:700; color:var(--dim); font-size:1.8vh; border-bottom:1px solid var(--line); }
+  .cal-cell.hdr{ font-weight:800; color:var(--dim); font-size:2.15vh; border-bottom:1px solid var(--line); }
   .cal-cell.today{
     background:var(--ink);
     color:#fff;
     font-weight:900;
   }
   .cal-cell.has-todo{
-    font-weight:800;
+    font-weight:900;
     text-decoration:underline;
   }
-  .cal-cell.dim{ color:#aaaaaa; }
 
   .quote{
     flex:none;
     margin-top:auto;
-    padding-top:1.2vh;
-    border-top:1.5px solid var(--ink);
-    font-size:2.35vh;
-    line-height:1.4;
-    color:var(--dim);
-    font-weight:600;
+    padding-top:.9vh;
+    border-top:2px solid var(--ink);
+    font-size:2.55vh;
+    line-height:1.36;
+    color:var(--ink);
+    font-weight:700;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
   }
 
-  /* ---------- 中栏 & 右栏：待办 ---------- */
+  /* ---------- 中栏 & 右栏：书本印刷体大字待办/愿望单 ---------- */
   ul.todo-list{
     flex:1;
     min-height:0;
@@ -218,31 +241,39 @@
     overflow:hidden;
     display:flex;
     flex-direction:column;
-    gap:1.15vh;
+    gap:.95vh;
   }
   ul.todo-list li{
     flex:none;
     display:flex;
     align-items:baseline;
-    gap:.8vw;
-    font-size:2.6vh;
-    line-height:1.32;
-    padding-bottom:.85vh;
+    gap:.7vw;
+    font-size:2.95vh;
+    line-height:1.28;
+    padding-bottom:.75vh;
     border-bottom:1px dotted var(--line);
+  }
+  .panel-later ul.todo-list li,
+  .panel-wish ul.todo-list li{
+    font-size:2.75vh;
+    line-height:1.26;
+    padding-bottom:.65vh;
   }
   ul.todo-list li:last-child{ border-bottom:0; }
   ul.todo-list li .dt{
     flex:none;
-    font-size:.82em;
+    font-size:.84em;
     color:var(--dim);
+    font-weight:700;
     font-variant-numeric:tabular-nums;
     white-space:nowrap;
   }
   ul.todo-list li .tag{
     flex:none;
-    font-size:.72em;
-    padding:.1vh .45vw;
-    border:1px solid var(--dim);
+    font-size:.76em;
+    font-weight:700;
+    padding:.08vh .4vw;
+    border:1.5px solid var(--dim);
     color:var(--dim);
     white-space:nowrap;
   }
@@ -256,25 +287,33 @@
     overflow:hidden;
   }
   ul.todo-list li.today{
-    font-size:2.85vh;
-    font-weight:800;
+    font-size:3.3vh;
+    font-weight:900;
   }
   ul.todo-list li.today .dt{
     background:var(--ink);
     color:#fff;
-    padding:.1vh .45vw;
-    font-weight:800;
+    padding:.1vh .5vw;
+    font-weight:900;
   }
   ul.todo-list li.late{
+    font-size:3.1vh;
     font-weight:900;
   }
   ul.todo-list li.late .dt{
-    border:1.5px solid var(--ink);
+    border:2px solid var(--ink);
     color:var(--ink);
-    padding:.05vh .4vw;
+    padding:.04vh .4vw;
     font-weight:900;
   }
   ul.todo-list li.late .dt::after{ content:" 逾期"; }
+  ul.todo-list li.high .dt{
+    background:var(--ink);
+    color:#fff;
+    padding:.08vh .42vw;
+    font-weight:900;
+  }
+  ul.todo-list li.high .title{ font-weight:800; }
   ul.todo-list li.empty{
     border-bottom:0;
     color:var(--dim);
@@ -284,27 +323,28 @@
   /* 底部状态条 */
   footer{
     flex:none;
-    margin-top:1vh;
-    padding-top:.9vh;
+    margin-top:.8vh;
+    padding-top:.75vh;
     border-top:2px solid var(--bold);
     display:flex;
     justify-content:space-between;
     align-items:center;
-    font-size:2.05vh;
+    font-size:2.3vh;
+    font-weight:700;
     color:var(--dim);
   }
   footer .actions{
     display:flex;
-    gap:.8vw;
+    gap:.7vw;
     align-items:center;
   }
   footer button{
     background:#fff;
     color:var(--ink);
     border:1.5px solid var(--ink);
-    padding:.35vh .9vw;
-    font-size:1.9vh;
-    font-weight:700;
+    padding:.3vh .85vw;
+    font-size:2.2vh;
+    font-weight:800;
     font-family:inherit;
     cursor:pointer;
   }
@@ -315,19 +355,19 @@
 
   /* ---------- 竖屏适配 ---------- */
   @media (orientation:portrait){
-    main.grid{ flex-direction:column; gap:1.6vh; }
+    main.grid{ flex-direction:column; gap:1.4vh; }
     .col-left,.col-mid,.col-right{
       width:100%;
       border-right:0;
       padding-right:0;
       border-bottom:1.5px solid var(--line);
-      padding-bottom:1.2vh;
+      padding-bottom:1vh;
     }
     .col-left{ flex:0 0 auto; border-bottom:2px solid var(--bold); }
     .cal{ display:none; }
-    .col-mid{ flex:1.2; }
-    .col-right{ flex:0.8; border-bottom:0; }
-    .clock-time{ font-size:11vh; }
+    .col-mid{ flex:1.1; }
+    .col-right{ flex:0.9; border-bottom:0; }
+    .clock-time{ font-size:10.5vh; }
   }
 </style>
 </head>
@@ -335,6 +375,7 @@
 
 <header class="topbar">
   <span class="brand">SMART X3 · 桌面看板</span>
+  <span class="mkt" id="mkt-status">—</span>
   <span class="progress-wrap">
     <span id="day-pct">今日进度 --%</span>
     <span class="bar"><span class="bar-fill" id="day-bar"></span></span>
@@ -345,12 +386,13 @@
   <section class="col col-left">
     <div class="clock-time" id="time">--:--</div>
     <div class="clock-date" id="date">—</div>
+    <div class="clock-lunar" id="lunar">—</div>
 
-    <div class="weather" id="weather"><span style="color:#666">天气读取中…</span></div>
+    <div class="weather" id="weather"><span style="color:#444">天气读取中…</span></div>
     <div class="stats" id="stats">今日 - · 逾期 - · 本周 - · 共 -</div>
 
     <div class="cal">
-      <div class="cal-head"><span id="cal-title">本月</span><span style="color:#555;font-weight:600">下划线=有待办</span></div>
+      <div class="cal-head"><span id="cal-title">本月</span><span style="color:#444;font-weight:700">下划线=有待办</span></div>
       <div class="cal-grid" id="cal-grid"></div>
     </div>
 
@@ -366,11 +408,20 @@
   </section>
 
   <section class="col col-right">
-    <div class="sec-title">
-      <span>之后待办</span>
-      <span class="sub" id="later-count">0 项</span>
+    <div class="panel panel-later">
+      <div class="sec-title">
+        <span>之后待办</span>
+        <span class="sub" id="later-count">0 项</span>
+      </div>
+      <ul class="todo-list" id="todos-later"><li class="empty">—</li></ul>
     </div>
-    <ul class="todo-list" id="todos-later"><li class="empty">—</li></ul>
+    <div class="panel panel-wish">
+      <div class="sec-title">
+        <span>高优愿望单</span>
+        <span class="sub" id="wish-count">0 项</span>
+      </div>
+      <ul class="todo-list" id="wishlist"><li class="empty">—</li></ul>
+    </div>
   </section>
 </main>
 
@@ -404,12 +455,85 @@
     return h >= 0 && h < 8;
   }
 
+  // 经由 .NET ChineseLunisolarCalendar 校验的 2025-2030 农历数据
+  var LUNAR_YEARS = [
+    { y: 2025, gz: '乙巳', cny: [2025,1,29], leap: 7, d: [30,29,30,29,29,30,29,30,29,30,30,30,29] },
+    { y: 2026, gz: '丙午', cny: [2026,2,17], leap: 0, d: [30,29,30,29,29,30,29,29,30,30,30,29] },
+    { y: 2027, gz: '丁未', cny: [2027,2,6],  leap: 0, d: [30,30,29,30,29,29,30,29,29,30,30,29] },
+    { y: 2028, gz: '戊申', cny: [2028,1,26], leap: 6, d: [30,30,30,29,30,29,29,30,29,29,30,30,29] },
+    { y: 2029, gz: '己酉', cny: [2029,2,13], leap: 0, d: [30,30,29,30,29,30,29,30,29,29,30,30] },
+    { y: 2030, gz: '庚戌', cny: [2030,2,3],  leap: 0, d: [29,30,29,30,30,29,30,29,30,29,30,29] }
+  ];
+  var LMON = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+  var LDAY = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+              '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+              '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+
+  function getLunarText(dt){
+    var utc = Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    var info = null;
+    for(var i = LUNAR_YEARS.length - 1; i >= 0; i--){
+      var c = LUNAR_YEARS[i].cny;
+      var cUtc = Date.UTC(c[0], c[1] - 1, c[2]);
+      if(utc >= cUtc){ info = { cfg: LUNAR_YEARS[i], diff: Math.round((utc - cUtc) / 86400000) }; break; }
+    }
+    if(!info) return '';
+    var rem = info.diff, ds = info.cfg.d, leap = info.cfg.leap;
+    for(var idx = 0; idx < ds.length; idx++){
+      if(rem < ds[idx]){
+        var mNum = idx + 1;
+        var isLeap = (leap > 0 && mNum === leap);
+        var realM = (leap > 0 && mNum >= leap) ? mNum - 1 : mNum;
+        var mStr = (isLeap ? '闰' : '') + LMON[realM - 1] + '月';
+        return info.cfg.gz + '年 ' + mStr + LDAY[rem];
+      }
+      rem -= ds[idx];
+    }
+    return '';
+  }
+
+  function getSolarTermText(dt){
+    var m = dt.getMonth() + 1, d = dt.getDate(), md = m * 100 + d;
+    var terms = [
+      [105,'小寒'],[120,'大寒'],[204,'立春'],[219,'雨水'],[305,'惊蛰'],[320,'春分'],
+      [405,'清明'],[420,'谷雨'],[505,'立夏'],[521,'小满'],[605,'芒种'],[621,'夏至'],
+      [707,'小暑'],[723,'大暑'],[807,'立秋'],[823,'处暑'],[907,'白露'],[923,'秋分'],
+      [1008,'寒露'],[1023,'霜降'],[1107,'立冬'],[1122,'小雪'],[1207,'大雪'],[1222,'冬至']
+    ];
+    for(var i = terms.length - 1; i >= 0; i--){
+      if(md >= terms[i][0]){
+        if(md === terms[i][0]) return '今日' + terms[i][1];
+        return terms[i][1] + '后';
+      }
+    }
+    return '冬至后';
+  }
+
+  function getMarketStatus(d){
+    var wd = d.getDay(), hm = d.getHours() * 60 + d.getMinutes();
+    if(wd === 0) return '周末休市';
+    if(wd === 6) return hm < 180 ? 'LME 尾盘' : '周末休市';
+    var hk = (hm >= 570 && hm < 720) || (hm >= 780 && hm < 960);
+    var cnDay = (hm >= 540 && hm < 690) || (hm >= 810 && hm < 900);
+    var cnNight = (hm >= 1260 && hm < 1380);
+    if(hk && cnDay) return '港股/内盘 盘中';
+    if(hk) return '港股 盘中';
+    if(cnDay) return '内盘 日盘';
+    if(cnNight) return '内盘夜盘 21:00-23:00';
+    if(hm >= 900 && hm < 1260) return 'LME 欧盘 · 21:00 夜盘';
+    return '盘前等待';
+  }
+
   function drawClock(){
     var d = new Date();
     document.getElementById('time').textContent = PAD(d.getHours()) + ':' + PAD(d.getMinutes());
     var wk = '日一二三四五六'[d.getDay()];
     document.getElementById('date').textContent =
       d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + wk;
+    var lunar = getLunarText(d);
+    var term = getSolarTermText(d);
+    document.getElementById('lunar').textContent = lunar ? (lunar + ' · ' + term) : term;
+    document.getElementById('mkt-status').textContent = getMarketStatus(d);
     var pct = Math.round(((d.getHours() * 60 + d.getMinutes()) / 1440) * 100);
     document.getElementById('day-pct').textContent = '今日已过 ' + pct + '%';
     document.getElementById('day-bar').style.width = pct + '%';
@@ -419,13 +543,13 @@
   function renderWeather(w){
     var el = document.getElementById('weather');
     if(!w || w.error || w.temp == null){
-      el.innerHTML = '<span style="color:#666">天气暂缺</span>';
+      el.innerHTML = '<span style="color:#444">天气暂缺</span>';
       return;
     }
     var html = '<div class="w-now"><b>' + esc(w.temp) + '°</b>' +
                '<span>' + esc(w.text) + '</span>' +
-               '<span style="color:#444">' + esc(w.low) + '°/' + esc(w.high) + '°</span>' +
-               '<span style="color:#444;font-size:.82em">降水 ' + esc(w.rain) + '%</span></div>';
+               '<span style="color:#2f2f2f">' + esc(w.low) + '°/' + esc(w.high) + '°</span>' +
+               '<span style="color:#2f2f2f;font-size:.82em">降水 ' + esc(w.rain) + '%</span></div>';
     var sub = '';
     var t = w.tomorrow || {};
     if(t.high != null){
@@ -436,6 +560,9 @@
     if(da.high != null){
       sub += '<div class="w-row"><span>后日 ' + esc(da.text) + '</span><span>' +
              esc(da.low) + '°/' + esc(da.high) + '° · 降水 ' + esc(da.rain) + '%</span></div>';
+    }
+    if(w.sunrise && w.sunset){
+      sub += '<div class="w-row"><span>日出 ' + esc(w.sunrise) + '</span><span>日落 ' + esc(w.sunset) + '</span></div>';
     }
     if(sub) html += '<div class="w-sub">' + sub + '</div>';
     el.innerHTML = html;
@@ -461,20 +588,19 @@
       }
     }
     var firstDow = new Date(y, m, 1).getDay();
-    firstDow = (firstDow === 0) ? 7 : firstDow; // Mon=1 .. Sun=7
+    firstDow = (firstDow === 0) ? 7 : firstDow;
     var daysInMonth = new Date(y, m + 1, 0).getDate();
     var html = '<div class="cal-row">' +
       '<div class="cal-cell hdr">一</div><div class="cal-cell hdr">二</div><div class="cal-cell hdr">三</div>' +
       '<div class="cal-cell hdr">四</div><div class="cal-cell hdr">五</div><div class="cal-cell hdr">六</div>' +
       '<div class="cal-cell hdr">日</div></div>';
 
-    var cell = 1;
-    var day = 1;
+    var cell = 1, day = 1;
     for(var r = 0; r < 6 && day <= daysInMonth; r++){
       html += '<div class="cal-row">';
       for(var c = 1; c <= 7; c++){
         if(cell < firstDow || day > daysInMonth){
-          html += '<div class="cal-cell dim"></div>';
+          html += '<div class="cal-cell"></div>';
         } else {
           var cls = 'cal-cell';
           if(day === todayD) cls += ' today';
@@ -531,6 +657,28 @@
     fitList(ulId);
   }
 
+  function renderWishlist(w){
+    var ul = document.getElementById('wishlist');
+    var rows = (w && w.rows) ? w.rows : [];
+    document.getElementById('wish-count').textContent = (w && w.total != null ? w.total : rows.length) + ' 项';
+    if(!rows.length){
+      ul.innerHTML = '<li class="empty">暂无待办愿望单</li>';
+      return;
+    }
+    var html = '';
+    for(var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      var cls = (r.prio === '高') ? 'high' : '';
+      var ownerHtml = r.owner ? '<span class="tag">' + esc(r.owner) + '</span>' : '';
+      html += '<li class="' + cls + '">' +
+              '<span class="dt">' + esc(r.prio || '中') + '</span>' +
+              ownerHtml +
+              '<span class="title">' + esc(r.title) + '</span></li>';
+    }
+    ul.innerHTML = html;
+    fitList('wishlist');
+  }
+
   function renderTodos(t){
     var rows = (t && t.rows) ? t.rows : [];
     var today = new Date(); today.setHours(0,0,0,0);
@@ -573,6 +721,7 @@
     lastPayload = d;
     renderWeather(d.weather);
     renderTodos(d.todos);
+    renderWishlist(d.wishlist);
     renderQuote(d.quotes);
     if(d.generated){
       document.getElementById('stamp').textContent = '数据 ' + d.generated.slice(5, 16);
@@ -678,15 +827,15 @@
           }catch(e){}
         }
         refreshing = false;
-        if(initial){ renderWeather(null); renderTodos(null); }
+        if(initial){ renderWeather(null); renderTodos(null); renderWishlist(null); }
       });
       return;
     }
-    var urls = (location.protocol === 'file:') ? ['./data.json'] : ['/api/data?limit=40', './data.json'];
+    var urls = (location.protocol === 'file:') ? ['./data.json'] : ['/api/data?limit=40&extra=1', './data.json'];
     (function next(i){
       if(i >= urls.length){
         refreshing = false;
-        if(initial){ renderWeather(null); renderTodos(null); }
+        if(initial){ renderWeather(null); renderTodos(null); renderWishlist(null); }
         return;
       }
       var sep = urls[i].indexOf('?') >= 0 ? '&' : '?';
@@ -716,7 +865,11 @@
   setTimeout(tick, 60000 - (Date.now() % 60000) + 250);
 
   window.addEventListener('resize', function(){
-    if(lastPayload){ fitList('todos-near'); fitList('todos-later'); }
+    if(lastPayload){
+      fitList('todos-near');
+      fitList('todos-later');
+      fitList('wishlist');
+    }
   });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkRefresh(); });
   window.addEventListener('focus', checkRefresh);
